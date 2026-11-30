@@ -1,13 +1,10 @@
 package net.easecation.eccommons.promise;
 
-import cn.nukkit.Server;
-import cn.nukkit.scheduler.AsyncTask;
-import cn.nukkit.utils.TextFormat;
 import it.unimi.dsi.fastutil.ints.AbstractInt2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntCollection;
-import net.easecation.eccommons.ECCommons;
+import net.easecation.eccommons.ECCommonsRuntime;
 
 import java.util.*;
 import java.util.function.IntFunction;
@@ -58,7 +55,7 @@ public final class AsyncIdBasedCache<A, T> {
 			try {
 				if (callback != null) callback.onSuccess(value);
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().debug(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误 id = " + id, e);
+				ECCommonsRuntime.logger().debug("调用异步任务 " + taskName + " 回调函数时发生错误 id = " + id, e);
 			}
 			return;
 		}
@@ -71,7 +68,7 @@ public final class AsyncIdBasedCache<A, T> {
 		}
 		if (callback != null) callbackList.add(callback);
 		if (newTask) {
-			final class InternalTask extends AsyncTask implements AsyncHandler<T> {
+			final class InternalTask extends ECCommonsRuntime.Task implements AsyncHandler<T> {
 				final Deque<Runnable> syncTasks = new LinkedList<>();
 				boolean hasResult = false;
 				T result;
@@ -92,18 +89,18 @@ public final class AsyncIdBasedCache<A, T> {
 					try {
 						task.runAsync(id, argument, this);
 					} catch (Throwable e) {
-						ECCommons.getInstance().getLogger().debug(TextFormat.RED + "运行异步任务 " + taskName + " 时发生错误 id = " + id, e);
+						ECCommonsRuntime.logger().debug("运行异步任务 " + taskName + " 时发生错误 id = " + id, e);
 					}
 				}
 
 				@Override
-				public void onCompletion(Server server) {
+				public void onCompletion() {
 					Runnable task;
 					while ((task = this.syncTasks.poll()) != null) {
 						try {
 							task.run();
 						} catch (Throwable e) {
-							ECCommons.getInstance().getLogger().debug(TextFormat.RED + "完成异步任务 " + taskName + " 时发生错误 id = " + id, e);
+							ECCommonsRuntime.logger().debug("完成异步任务 " + taskName + " 时发生错误 id = " + id, e);
 						}
 					}
 					if (hasResult) {
@@ -113,10 +110,10 @@ public final class AsyncIdBasedCache<A, T> {
 					}
 				}
 			}
-			ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "创建新的异步任务 " + taskName + " id = " + id);
-			Server.getInstance().getScheduler().scheduleAsyncTask(ECCommons.getInstance(), new InternalTask());
+			ECCommonsRuntime.logger().debug("创建新的异步任务 " + taskName + " id = " + id);
+			ECCommonsRuntime.schedule(new InternalTask());
 		} else {
-			ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "等待异步任务 " + taskName + " 完成中 id = " + id);
+			ECCommonsRuntime.logger().debug("等待异步任务 " + taskName + " 完成中 id = " + id);
 		}
 	}
 
@@ -128,10 +125,10 @@ public final class AsyncIdBasedCache<A, T> {
 			try {
 				if (callback != null) callback.onSuccess(entry);
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().debug(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误 id = " + id, e);
+				ECCommonsRuntime.logger().debug("调用异步任务 " + taskName + " 回调函数时发生错误 id = " + id, e);
 			}
 		}
-		ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "异步任务 " + taskName + " 完成 id = " + id);
+		ECCommonsRuntime.logger().debug("异步任务 " + taskName + " 完成 id = " + id);
 	}
 
 	private void failed(int id) {
@@ -141,10 +138,10 @@ public final class AsyncIdBasedCache<A, T> {
 			try {
 				if (callback != null) callback.onFailed();
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().debug(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误 id = " + id, e);
+				ECCommonsRuntime.logger().debug("调用异步任务 " + taskName + " 回调函数时发生错误 id = " + id, e);
 			}
 		}
-		ECCommons.getInstance().getLogger().debug(TextFormat.RED + "异步任务 " + taskName + " 失败 id = " + id);
+		ECCommonsRuntime.logger().debug("异步任务 " + taskName + " 失败 id = " + id);
 	}
 
 	public Optional<T> get(int id) {

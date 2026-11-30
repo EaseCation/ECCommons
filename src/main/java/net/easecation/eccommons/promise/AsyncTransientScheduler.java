@@ -1,9 +1,6 @@
 package net.easecation.eccommons.promise;
 
-import cn.nukkit.Server;
-import cn.nukkit.scheduler.AsyncTask;
-import cn.nukkit.utils.TextFormat;
-import net.easecation.eccommons.ECCommons;
+import net.easecation.eccommons.ECCommonsRuntime;
 
 import java.util.Deque;
 import java.util.LinkedList;
@@ -38,7 +35,7 @@ public final class AsyncTransientScheduler<T> {
 	}
 
 	public void schedule(AsyncCallback<T> callback) {
-		final class InternalTask extends AsyncTask implements AsyncHandler<T> {
+		final class InternalTask extends ECCommonsRuntime.Task implements AsyncHandler<T> {
 			final Deque<Runnable> syncTasks = new LinkedList<>();
 			boolean hasResult = false;
 			T result;
@@ -64,18 +61,18 @@ public final class AsyncTransientScheduler<T> {
 				try {
 					task.runAsync(this);
 				} catch (Throwable e) {
-					ECCommons.getInstance().getLogger().alert(TextFormat.RED + "运行异步任务 " + taskName + " 时发生错误", e);
+					ECCommonsRuntime.logger().alert("运行异步任务 " + taskName + " 时发生错误", e);
 				}
 			}
 
 			@Override
-			public void onCompletion(Server server) {
+			public void onCompletion() {
 				Runnable task;
 				while ((task = this.syncTasks.poll()) != null) {
 					try {
 						task.run();
 					} catch (Throwable e) {
-						ECCommons.getInstance().getLogger().alert(TextFormat.RED + "完成异步任务 " + taskName + " 时发生错误", e);
+						ECCommonsRuntime.logger().alert("完成异步任务 " + taskName + " 时发生错误", e);
 					}
 				}
 				if (hasResult) {
@@ -85,25 +82,25 @@ public final class AsyncTransientScheduler<T> {
 				}
 			}
 		}
-		Server.getInstance().getScheduler().scheduleAsyncTask(ECCommons.getInstance(), new InternalTask());
-		ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "创建新的异步任务 " + taskName);
+		ECCommonsRuntime.schedule(new InternalTask());
+		ECCommonsRuntime.logger().debug("创建新的异步任务 " + taskName);
 	}
 
 	private void success(AsyncCallback<T> callback, T result) {
 		try {
 			if (callback != null) callback.onSuccess(result);
 		} catch (Throwable e) {
-			ECCommons.getInstance().getLogger().debug(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误", e);
+			ECCommonsRuntime.logger().debug("调用异步任务 " + taskName + " 回调函数时发生错误", e);
 		}
-		ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "异步任务 " + taskName + " 完成");
+		ECCommonsRuntime.logger().debug("异步任务 " + taskName + " 完成");
 	}
 
 	private void failed(AsyncCallback<T> callback) {
 		try {
 			if (callback != null) callback.onFailed();
 		} catch (Throwable e) {
-			ECCommons.getInstance().getLogger().debug(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误", e);
+			ECCommonsRuntime.logger().debug("调用异步任务 " + taskName + " 回调函数时发生错误", e);
 		}
-		ECCommons.getInstance().getLogger().debug(TextFormat.RED + "异步任务 " + taskName + " 失败");
+		ECCommonsRuntime.logger().debug("异步任务 " + taskName + " 失败");
 	}
 }

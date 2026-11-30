@@ -1,9 +1,8 @@
 package net.easecation.eccommons.promise;
 
-import cn.nukkit.utils.TextFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.easecation.eccommons.ECCommons;
+import net.easecation.eccommons.ECCommonsRuntime;
 import net.easecation.eccommons.adt.*;
 import net.easecation.eccommons.control.Applicative;
 import net.easecation.eccommons.control.Functor;
@@ -59,7 +58,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 				try {
 					callback.accept(value);
 				} catch (Throwable e) {
-					ECCommons.getInstance().getLogger().alert(TextFormat.RED + "调用回调函数时发生错误", e);
+					ECCommonsRuntime.logger().alert("调用回调函数时发生错误", e);
 				}
 			}
 		} else {
@@ -74,7 +73,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 				try {
 					callback.run();
 				} catch (Throwable e) {
-					ECCommons.getInstance().getLogger().alert(TextFormat.RED + "调用回调函数时发生错误", e);
+					ECCommonsRuntime.logger().alert("调用回调函数时发生错误", e);
 				}
 			}
 		} else {
@@ -110,7 +109,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 			try {
 				newPromise = f.get();
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "转发代理Promise时发生错误", e);
+				ECCommonsRuntime.logger().alert("转发代理Promise时发生错误", e);
 				promise.onFailed();
 				return;
 			}
@@ -144,7 +143,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 			try {
 				newValue = f.get();
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "计算新Promise值时发生错误", e);
+				ECCommonsRuntime.logger().alert("计算新Promise值时发生错误", e);
 				promise.onFailed();
 				return;
 			}
@@ -451,7 +450,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 			try {
 				callback.accept(value);
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "调用回调函数时发生错误", e);
+				ECCommonsRuntime.logger().alert("调用回调函数时发生错误", e);
 			}
 		}
 	}
@@ -465,7 +464,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 			try {
 				callback.run();
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "调用回调函数时发生错误", e);
+				ECCommonsRuntime.logger().alert("调用回调函数时发生错误", e);
 			}
 		}
 	}
@@ -478,7 +477,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 			try {
 				newValue = f.apply(value);
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "计算新Promise值时发生错误", e);
+				ECCommonsRuntime.logger().alert("计算新Promise值时发生错误", e);
 				promise.onFailed();
 				return;
 			}
@@ -495,7 +494,7 @@ public final class AsyncPromise<T> implements AsyncCallback<T>, TC<AsyncPromise.
 			try {
 				newPromise = f.apply(value);
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "转发代理Promise时发生错误", e);
+				ECCommonsRuntime.logger().alert("转发代理Promise时发生错误", e);
 				promise.onFailed();
 				return;
 			}

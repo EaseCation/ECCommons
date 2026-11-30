@@ -1,10 +1,7 @@
 package net.easecation.eccommons.promise;
 
-import cn.nukkit.Server;
-import cn.nukkit.scheduler.AsyncTask;
-import cn.nukkit.utils.TextFormat;
 import it.unimi.dsi.fastutil.objects.AbstractObject2ObjectMap;
-import net.easecation.eccommons.ECCommons;
+import net.easecation.eccommons.ECCommonsRuntime;
 
 import java.util.*;
 import java.util.function.Function;
@@ -55,7 +52,7 @@ public final class AsyncKeyBasedCache<K, A, T> {
 			try {
 				if (callback != null) callback.onSuccess(value);
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误 key = " + key, e);
+				ECCommonsRuntime.logger().alert("调用异步任务 " + taskName + " 回调函数时发生错误 key = " + key, e);
 			}
 			return;
 		}
@@ -68,7 +65,7 @@ public final class AsyncKeyBasedCache<K, A, T> {
 		}
 		if (callback != null) callbackList.add(callback);
 		if (newTask) {
-			final class InternalTask extends AsyncTask implements AsyncHandler<T> {
+			final class InternalTask extends ECCommonsRuntime.Task implements AsyncHandler<T> {
 				final Deque<Runnable> syncTasks = new LinkedList<>();
 				boolean hasResult = false;
 				T result;
@@ -89,18 +86,18 @@ public final class AsyncKeyBasedCache<K, A, T> {
 					try {
 						task.runAsync(key, argument, this);
 					} catch (Throwable e) {
-						ECCommons.getInstance().getLogger().alert(TextFormat.RED + "运行异步任务 " + taskName + " 时发生错误 key = " + key);
+						ECCommonsRuntime.logger().alert("运行异步任务 " + taskName + " 时发生错误 key = " + key);
 					}
 				}
 
 				@Override
-				public void onCompletion(Server server) {
+				public void onCompletion() {
 					Runnable task;
 					while ((task = this.syncTasks.poll()) != null) {
 						try {
 							task.run();
 						} catch (Throwable e) {
-							ECCommons.getInstance().getLogger().alert(TextFormat.RED + "完成异步任务 " + taskName + " 时发生错误 key = " + key);
+							ECCommonsRuntime.logger().alert("完成异步任务 " + taskName + " 时发生错误 key = " + key);
 						}
 					}
 					if (hasResult) {
@@ -110,10 +107,10 @@ public final class AsyncKeyBasedCache<K, A, T> {
 					}
 				}
 			}
-			ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "创建新的异步任务 " + taskName + " key = " + key);
-			Server.getInstance().getScheduler().scheduleAsyncTask(ECCommons.getInstance(), new InternalTask());
+			ECCommonsRuntime.logger().debug("创建新的异步任务 " + taskName + " key = " + key);
+			ECCommonsRuntime.schedule(new InternalTask());
 		} else {
-			ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "等待异步任务 " + taskName + " 完成中 key = " + key);
+			ECCommonsRuntime.logger().debug("等待异步任务 " + taskName + " 完成中 key = " + key);
 		}
 	}
 
@@ -125,10 +122,10 @@ public final class AsyncKeyBasedCache<K, A, T> {
 			try {
 				if (callback != null) callback.onSuccess(entry);
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误 key = " + key, e);
+				ECCommonsRuntime.logger().alert("调用异步任务 " + taskName + " 回调函数时发生错误 key = " + key, e);
 			}
 		}
-		ECCommons.getInstance().getLogger().debug(TextFormat.GREEN + "异步任务 " + taskName + " 完成 key = " + key);
+		ECCommonsRuntime.logger().debug("异步任务 " + taskName + " 完成 key = " + key);
 	}
 
 	private void failed(K key) {
@@ -138,10 +135,10 @@ public final class AsyncKeyBasedCache<K, A, T> {
 			try {
 				if (callback != null) callback.onFailed();
 			} catch (Throwable e) {
-				ECCommons.getInstance().getLogger().alert(TextFormat.RED + "调用异步任务 " + taskName + " 回调函数时发生错误 key = " + key, e);
+				ECCommonsRuntime.logger().alert("调用异步任务 " + taskName + " 回调函数时发生错误 key = " + key, e);
 			}
 		}
-		ECCommons.getInstance().getLogger().warn(TextFormat.RED + "异步任务 " + taskName + " 失败 key = " + key);
+		ECCommonsRuntime.logger().warn("异步任务 " + taskName + " 失败 key = " + key);
 	}
 
 	public Optional<T> get(K key) {
